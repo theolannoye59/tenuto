@@ -1,0 +1,138 @@
+<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tenuto · Celtic</title>
+<style>
+*{box-sizing:border-box}body{--ink:#102947;--accent:#1064ee;--on:white;--line:#719ad54d;--glass:#ffffffa8;--dial:#f7fbff;--shine:#2679e54a;background:linear-gradient(#cbdff9,#f7fcff 65%,#c2def9);margin:0;color:var(--ink);font:16px Arial,sans-serif}
+body.dark{--ink:#fff5e6;--accent:#ffb32c;--on:#211805;--line:#eabe7852;--glass:#252423df;--dial:#1f1e1c;--shine:#ff9e004a;background:radial-gradient(ellipse at 20% -15%,#644225,transparent 36%),radial-gradient(ellipse at 80% -15%,#644225,transparent 36%),#111112}
+#land{position:fixed;bottom:0;width:100%;height:44%;z-index:-1}.dark #land{display:none}
+main{width:min(100%,480px);margin:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2vh,24px);padding:22px}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+strong{font-size:34px;letter-spacing:-1.6px;display:flex;align-items:center;gap:10px}strong svg{stroke:var(--accent)}
+button,select{font:inherit;color:inherit;cursor:pointer;background:var(--glass);border:1px solid var(--line);border-radius:16px;min-height:45px;padding:0 12px}option{color:#152540;background:white}#theme{border-radius:30px;font-size:14px}#inst{width:100%;font-weight:600}
+#wheel{position:relative;width:min(100%,43svh);margin:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 10px 32px #12387424,0 0 0 4px var(--glass),0 0 0 5px var(--line);background:var(--dial);touch-action:none;user-select:none}
+#face{width:100%;cursor:pointer}path.slice{stroke:var(--line);fill:transparent;stroke-width:.8}.slice.selected{fill:var(--accent)}text{fill:currentColor;font:bold 22px Arial;pointer-events:none}.selected+text{fill:var(--on)}
+#play{position:absolute;inset:36%;width:28%;height:28%;border-radius:100%;display:grid;place-items:center;padding:0;background:linear-gradient(#fff2,transparent),var(--accent);color:var(--on);box-shadow:0 0 0 4px var(--dial),0 0 0 5px var(--line),0 6px 24px var(--shine)}#play svg{width:43%}.playing{animation:pulse 3s infinite alternate}@keyframes pulse{to{box-shadow:0 0 40px var(--accent)}}
+aside{display:grid;gap:17px;border-radius:26px;background:var(--glass);border:1px solid var(--line);padding:19px;backdrop-filter:blur(11px)}
+.read{display:flex;text-align:center;font-size:14px}.read div{width:50%}.read div+div{border-left:1px solid var(--line)}b{display:block;font-size:42px;margin-top:3px;letter-spacing:-1px}#written{color:var(--accent)}
+#parts{display:flex;gap:6px}#parts button{flex:1;padding:0 3px;font-size:14px;border-radius:13px;font-weight:bold}button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+input{min-width:0;flex:1;accent-color:var(--accent)}output{font-size:14px}footer{border-top:1px solid var(--line);padding-top:12px;font-size:14px;font-weight:bold}footer select{font-size:14px;min-height:36px}h3{display:none}
+@media(min-width:850px){main{width:min(96%,1190px);display:grid;grid-template-columns:1.28fr 1fr;grid-template-rows:auto auto 1fr;column-gap:5%;padding:5vh 4%;align-items:center}header{grid-column:span 2;margin-bottom:3vh}#wheel{grid-row:2/4;width:min(100%,68vh)}aside{gap:28px;padding:28px;align-self:start;margin-top:1vh}h3{display:block;margin:0;font-size:13px;text-transform:uppercase;letter-spacing:2px;opacity:.7}#inst{height:56px}b{font-size:54px}#parts button{font-size:16px}strong{font-size:42px}}
+</style>
+<body><svg id=land viewBox="0 0 1000 300" preserveAspectRatio=none></svg>
+<main><header><strong><svg width=32 height=34 stroke-width=4 stroke-linecap=round><path d="M3 14v6m7-11v16m7-22v28m7-21v14m6-10v6"/></svg>Tenuto</strong>
+<select id=theme aria-label=Thème><option>☀ Boréal</option><option>☾ Scène</option><option>Auto</option></select></header>
+<select id=inst aria-label=Instrument><option value=2>Trompette en Si♭</option><option value=0>Trompette en Ut</option><option value=2>Cornet en Si♭</option><option value=7>Cor en Fa</option><option value=9>Alto en Mi♭</option><option value=2>Euphonium · clé de sol en Si♭</option><option value=0>Trombone · clé de fa</option><option value=0>Son réel</option></select>
+<div id=wheel><svg id=face viewBox="0 0 400 400"></svg><button id=play aria-label=Lecture></button></div>
+<aside><div class=read><div>Note écrite<b id=written></b></div><div>Son réel<b id=real></b></div></div>
+<h3>Harmoniques</h3><div id=parts><button aria-pressed=true>Octave</button><button aria-pressed=false>Quinte</button><button aria-pressed=false>Tierce M</button></div>
+<div class=row><svg width=24 height=24 stroke=currentColor stroke-width=1.8 fill=none><path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><input aria-label=Volume type=range value=45><output>45 %</output></div>
+<footer>Velvet Brass · Celtic<select id=pitch aria-label=Diapason></select></footer></aside></main>
+<select id=version hidden><option>V3</option></select><select id=tuning hidden><option>Juste</option></select>
+<script>
+const $=q=>document.querySelector(q),names='Do Sol Ré La Mi Si Fa♯ Ré♭ La♭ Mi♭ Si♭ Fa'.split(' ')
+let ctx,master,bank,n=2,chords=[],seed=4
+function rand(){return (seed=seed*16807%2147483647)/2147483647}
+for(let j=0;j<5;j++){
+ let d='M0 300',trees=''
+ for(let x=0;x<=1000;x+=2){
+ let y=44+j*51+45*Math.sin(x*.004+j*.4)+16*Math.sin(x*.015+j)+5*Math.sin(x*.08)+rand()*5
+ d+='L'+x+' '+y
+ if(j>2){let h=rand()*18+4;trees+='M'+x+' '+y+'l-3 2 3 -'+h+' 3 '+h+'Z'}
+ }
+ land.innerHTML+='<path fill="#377abc" opacity="'+(.12+j*.065)+'" d="'+d+'V300Z '+trees+'"/>'
+}
+for(let i=440;i<=443;i++)pitch.add(new Option('La '+i+' Hz',i))
+let media=matchMedia('(prefers-color-scheme:dark)')
+theme.onchange=media.onchange=()=>document.body.classList.toggle('dark',theme.selectedIndex===1||theme.selectedIndex===2&&media.matches)
+function point(a,r){return [200+r*Math.sin(a*Math.PI/180),200-r*Math.cos(a*Math.PI/180)]}
+for(let i=0;i<120;i++)face.innerHTML+='<path stroke="currentColor" opacity=".46" d="M'+point(i*3,119)+'L'+point(i*3,i%5?114:108)+'"/>'
+for(let r of [78,84,90,96,124,199])face.innerHTML+='<circle cx="200" cy="200" r="'+r+'" fill="none" stroke="var(--line)"/>'
+names.forEach((v,i)=>{
+ let a=i*30,[x,y]=point(a,162)
+ face.innerHTML+='<path class="slice" d="M'+point(a-15,124)+'L'+point(a-15,199)+'A199 199 0 0 1 '+point(a+15,199)+'L'+point(a+15,124)+'A124 124 0 0 0 '+point(a-15,124)+'Z"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle">'+v+'</text>'
+})
+function concert(){return (7*n+12-Number(inst.value))%12}
+function update(){
+ document.querySelectorAll('.slice').forEach((el,i)=>el.classList.toggle('selected',i===n))
+ written.textContent=names[n];real.textContent=names[concert()*7%12]
+ chords=[[0,...[...parts.children].flatMap((b,i)=>b.ariaPressed==='true'?[3-i]:[])]]
+ if(bank){bank.stop(.18);bank=sound(ctx,master,2,0)}
+}
+function choose(e){
+ let r=face.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+ if(Math.hypot(x,y)<r.width*.27)return
+ let i=(12+Math.round(Math.atan2(x,-y)*6/Math.PI))%12
+ if(i!==n){n=i;update()}
+}
+face.onpointerdown=e=>{face.setPointerCapture(e.pointerId);choose(e)}
+face.onpointermove=e=>{if(face.hasPointerCapture(e.pointerId))choose(e)}
+for(let b of parts.children)b.onclick=()=>{b.ariaPressed=b.ariaPressed==='true'?'false':'true';update()}
+inst.onchange=pitch.onchange=update
+$('input').oninput=e=>{$('output').value=e.target.value+' %';if(master)master.gain.setTargetAtTime(e.target.value/100,ctx.currentTime,.02)}
+function icon(){
+ play.classList.toggle('playing',!!bank);play.ariaLabel=bank?'Arrêter':'Lecture'
+ play.innerHTML='<svg viewBox="0 0 32 32" fill="currentColor"><path d="'+(bank?'M5 5H27V27H5Z':'M7 2L30 16L7 30Z')+'"/></svg>'
+}
+play.onclick=()=>{
+ if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.gain.value=$('input').value/100;master.connect(ctx.destination)}
+ ctx.resume()
+ if(bank){bank.stop(.65);bank=null}else bank=sound(ctx,master,2,0)
+ icon()
+}
+icon();update()
+function sound(c,out,t,m){
+ const bus=c.createGain(),sources=[],now=c.currentTime
+ bus.connect(out)
+ const root=+$('#pitch').value*2**((concert()-21)/12),weights=[1,.52,.68,.56]
+ const ratios=$('#tuning').selectedIndex?[1,2**(4/12),2**(7/12),2]:[1,1.25,1.5,2]
+ const velvet=t===2 && $('#version').selectedIndex<2
+ const celtic=velvet && !$('#version').selectedIndex
+ if(velvet) weights.splice(0,4,1,.46,.66,.61)
+ if(celtic) weights.splice(0,4,1,.42,.48,.74)
+ chords[m].forEach(k=>{
+ const osc=c.createOscillator(),gain=c.createGain(),s=celtic?[
+ [1,.72,.68,.32,.36,.15,.19,.09,.13,.06,.085,.043,.05,.024,.027,.014],
+ [1,.53,.44,.19,.19,.085,.103,.044,.05,.025],
+ [1,.65,.56,.27,.25,.12,.15,.07,.092,.04,.05,.028],
+ [1,.49,.53,.21,.26,.115,.14,.064,.073,.032,.036,.018]
+ ][k]:velvet?[
+ [1,.84,.59,.36,.21,.115,.065,.035,.02],
+ [1,.60,.37,.22,.11,.053,.025,.01],
+ [1,.72,.48,.31,.16,.08,.04,.018],
+ [1,.56,.34,.18,.085,.038,.015]
+ ][k]:spectra[t]
+ osc.setPeriodicWave(c.createPeriodicWave(new Float32Array(s.length+1),Float32Array.from([0,...s.map(v=>v/Math.hypot(...s))]),{disableNormalization:true}))
+ osc.frequency.value=root*ratios[k]
+ gain.gain.value=.22*weights[k]/Math.hypot(...chords[m].map(j=>weights[j]))
+ gain.connect(bus)
+ if(velvet){
+  // Let upper partials bloom independently of the stable lower register.
+  const highs=c.createGain(),o=c.createOscillator(),breath=c.createOscillator(),depth=c.createGain()
+  const wave=parts=>c.createPeriodicWave(new Float32Array(s.length+1),Float32Array.from([0,...parts.map(v=>v/Math.hypot(...s))]),{disableNormalization:true})
+  osc.setPeriodicWave(wave(s.map((v,i)=>i<2?v:0)))
+  o.setPeriodicWave(wave(s.map((v,i)=>i>=2?v:0)))
+  o.frequency.value=osc.frequency.value
+  osc.connect(gain)
+  o.connect(highs).connect(gain)
+  highs.gain.setValueAtTime(bank && c===ctx?1:.22,now)
+  highs.gain.linearRampToValueAtTime(1,now+.65+.075*k)
+  breath.frequency.value=.064+.019*k
+  depth.gain.value=celtic?.037:.075
+  breath.connect(depth).connect(highs.gain)
+  o.start(now);breath.start(now);sources.push(o,breath)
+ }else osc.connect(gain)
+ if(t>=3){
+ const lfo=c.createOscillator(),depth=c.createGain()
+ lfo.frequency.value=.09+k*.041
+ depth.gain.value=gain.gain.value*(t===4?.18:.065)
+ lfo.connect(depth).connect(gain.gain);lfo.start();sources.push(lfo)
+ }
+ osc.start(now);sources.push(osc)
+ })
+ bus.gain.setValueAtTime(0,now);bus.gain.linearRampToValueAtTime(1,now+(c===ctx&&bank? .18:.8))
+ return {stop(d){
+ const a=c.currentTime
+ if(bus.gain.cancelAndHoldAtTime)bus.gain.cancelAndHoldAtTime(a);else{const v=bus.gain.value;bus.gain.cancelScheduledValues(a);bus.gain.setValueAtTime(v,a)};bus.gain.linearRampToValueAtTime(0,a+d)
+ sources.forEach(o=>o.stop(a+d+.01))
+ sources[0].onended=()=>bus.disconnect()
+ }}
+}
+</script></body></html>
