@@ -19,7 +19,12 @@ input{min-width:0;flex:1;accent-color:var(--accent)}output{font-size:14px}footer
 <body><svg id=land viewBox="0 0 1000 300" preserveAspectRatio=none></svg>
 <main><header><strong><svg width=32 height=34 stroke-width=4 stroke-linecap=round><path d="M3 14v6m7-11v16m7-22v28m7-21v14m6-10v6"/></svg>Tenuto</strong>
 <select id=theme aria-label=Thème><option>☀ Boréal</option><option>☾ Scène</option><option>Auto</option></select></header>
-<select id=inst aria-label=Instrument><option value=2>Trompette en Si♭</option><option value=0>Trompette en Ut</option><option value=2>Cornet en Si♭</option><option value=7>Cor en Fa</option><option value=9>Alto en Mi♭</option><option value=2>Euphonium · clé de sol en Si♭</option><option value=0>Trombone · clé de fa</option><option value=0>Son réel</option></select>
+<select id=inst aria-label="Tonalité lue">
+<option value="2">Lecture en Si♭</option>
+<option value="0">Lecture en Do</option>
+<option value="7">Lecture en Fa</option>
+<option value="9">Lecture en Mi♭</option>
+</select>
 <div id=wheel><svg id=face viewBox="0 0 400 400"></svg><button id=play aria-label=Lecture></button></div>
 <aside><div class=read><div>Note écrite<b id=written></b></div><div>Son réel<b id=real></b></div></div>
 <h3>Harmoniques</h3><div id=parts><button aria-pressed=true>Octave</button><button aria-pressed=false>Quinte</button><button aria-pressed=false>Tierce M</button></div>
@@ -81,7 +86,9 @@ icon();update()
 function sound(c,out,t,m){
  const bus=c.createGain(),sources=[],now=c.currentTime
  bus.connect(out)
- const root=+$('#pitch').value*2**((concert()-21)/12),weights=[1,.52,.68,.56]
+ // Registre le plus proche du Do réel (Ré lu en Si♭), de -6 à +5 demi-tons.
+ const offset=(concert()+6)%12-6
+ const root=+$('#pitch').value*2**((offset-21)/12),weights=[1,.52,.68,.56]
  const ratios=$('#tuning').selectedIndex?[1,2**(4/12),2**(7/12),2]:[1,1.25,1.5,2]
  const velvet=t===2 && $('#version').selectedIndex<2
  const celtic=velvet && !$('#version').selectedIndex
@@ -99,6 +106,10 @@ function sound(c,out,t,m){
  [1,.72,.48,.31,.16,.08,.04,.018],
  [1,.56,.34,.18,.085,.038,.015]
  ][k]:spectra[t]
+ // Inclinaison spectrale douce, sans changer les fréquences ni le timbre de référence.
+ if(celtic && offset){
+  for(let h=2;h<=s.length;h++) s[h-1]*=h**(-offset/14)
+ }
  osc.setPeriodicWave(c.createPeriodicWave(new Float32Array(s.length+1),Float32Array.from([0,...s.map(v=>v/Math.hypot(...s))]),{disableNormalization:true}))
  osc.frequency.value=root*ratios[k]
  gain.gain.value=.22*weights[k]/Math.hypot(...chords[m].map(j=>weights[j]))

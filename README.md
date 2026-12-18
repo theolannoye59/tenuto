@@ -1,6 +1,6 @@
 # Tenuto
 
-Bourdon pour le travail de la justesse des cuivres. La roue sélectionne la note écrite et le son tient compte de la transposition de l’instrument.
+Bourdon pour le travail de la justesse des cuivres. La roue sélectionne la note écrite et le son tient compte de la tonalité de lecture (Si♭, Do, Fa ou Mi♭).
 
 ## Installation
 
