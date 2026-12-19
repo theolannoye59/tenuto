@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tenuto</title>
+<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tenuto</title>
 <style>
 *{box-sizing:border-box}body{--ink:#102947;--accent:#1064ee;--on:white;--line:#719ad54d;--glass:#ffffffa8;--dial:#f7fbff;--shine:#2679e54a;background:linear-gradient(#cbdff9,#f7fcff 65%,#c2def9);margin:0;color:var(--ink);font:16px Arial,sans-serif}
 body.dark{--ink:#fff5e6;--accent:#ffb32c;--on:#211805;--line:#eabe7852;--glass:#252423df;--dial:#1f1e1c;--shine:#ff9e004a;background:radial-gradient(ellipse at 20% -15%,#644225,transparent 36%),radial-gradient(ellipse at 80% -15%,#644225,transparent 36%),#111112}
@@ -17,8 +17,8 @@ input{min-width:0;flex:1;accent-color:var(--accent)}output{font-size:14px}footer
 @media(min-width:850px){main{width:min(96%,1190px);display:grid;grid-template-columns:1.28fr 1fr;grid-template-rows:auto auto 1fr;column-gap:5%;padding:5vh 4%;align-items:center}header{grid-column:span 2;margin-bottom:3vh}#wheel{grid-row:2/4;width:min(100%,68vh)}aside{gap:28px;padding:28px;align-self:start;margin-top:1vh}h3{display:block;margin:0;font-size:13px;text-transform:uppercase;letter-spacing:2px;opacity:.7}#inst{height:56px}b{font-size:54px}#parts button{font-size:16px}strong{font-size:42px}}
 
 #choices{display:flex;gap:6px}#choices select{font-size:14px;padding:0 6px;width:50%;min-width:0}
-#face{display:block;cursor:grab}#face,text{transition:transform .19s ease-out}text{transform-box:fill-box;transform-origin:center}
-.drag #face,.drag text{transition:none;cursor:grabbing}
+#face{display:block;cursor:grab;overflow:hidden;touch-action:none}
+.drag #face{cursor:grabbing}
 #wheel:after{content:"";position:absolute;top:-6px;left:calc(50% - 8px);border:8px solid transparent;border-top:11px solid var(--ink);pointer-events:none}
 aside{gap:12px;padding:15px}h3{display:none}
 @media(max-width:849px){main{gap:15px;padding:14px 18px}#wheel{width:min(100%,38svh);min-width:240px}b{font-size:34px}}
@@ -47,9 +47,11 @@ aside>.row{padding:3px 12px;border-radius:24px;background:var(--glass)}
 .step button,#units button{padding:0;min-width:40px;min-height:40px;font-size:22px;border-radius:24px}
 #sheet input[type=number]{appearance:textfield;flex:none;background:none;border:0;text-align:center;color:inherit;width:42px;font:bold 17px system-ui}
 #sheet input::-webkit-inner-spin-button,#sheet input::-webkit-outer-spin-button{appearance:none}
-#sheet #bpm{font-size:29px;width:62px}
-#tap{border:0;background:none;color:var(--accent);font:bold 12px system-ui;line-height:1.1;margin-right:10px}
-#tap:active{opacity:.5}
+#sheet #bpm{font:700 26px/1.3 system-ui;width:3.1em;height:46px;padding:0;appearance:none;-webkit-appearance:none;font-variant-numeric:tabular-nums}
+#tap{border:1px solid var(--line);background:var(--glass);color:var(--accent);font:bold 14px system-ui;min-width:72px;margin:0 6px;padding:0 6px;user-select:none;-webkit-user-select:none}
+#tap.hit{background:var(--accent);color:var(--on)}
+#tempoRow{gap:0;justify-content:space-evenly}
+#tempoRow span{font-size:13px;font-weight:650;margin-left:-6px}
 #beats{display:flex;align-items:center;gap:7px;flex:1;justify-content:center;min-width:0}
 #beats i{border-radius:50%;width:10px;aspect-ratio:1;background:var(--line)}
 #beats i.lit{background:var(--accent);box-shadow:0 0 8px var(--shine);transform:scale(1.45)}
@@ -70,6 +72,13 @@ footer{padding-top:3px}footer select{border:0;background:none;font-weight:600}
 }
 @media(max-width:370px){#sheet{padding-inline:10px}#units button{font-size:12px;padding:0 3px}.step{gap:0}#choices select{font-size:12px}}
 @media(min-width:850px){main{padding:18px;gap:14px 5%;grid-template-rows:auto auto auto}header{margin:0}aside{margin:0}#wheel{width:min(100%,74vh)}.expanded #wheel{width:min(90%,65vh)}}
+html{background:#c2def9;overflow-x:hidden}
+html.night{background:#111112}
+body{isolation:isolate;min-height:100vh;min-height:100dvh;background-attachment:scroll;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{min-height:100dvh;padding-top:max(10px,env(safe-area-inset-top))}
+#count{min-width:0;overflow-wrap:anywhere}
+#land{pointer-events:none}
+@media(max-width:849px){#sheet{border-bottom:0;padding-bottom:max(6px,env(safe-area-inset-bottom))}}
 </style>
 <body><svg id=land viewBox="0 0 1000 300" preserveAspectRatio=none></svg>
 <main><header><strong><svg width=32 height=34 stroke-width=4 stroke-linecap=round><path d="M3 14v6m7-11v16m7-22v28m7-21v14m6-10v6"/></svg>Tenuto</strong>
@@ -88,11 +97,11 @@ footer{padding-top:3px}footer select{border:0;background:none;font-weight:600}
 <button class=row id=drawer aria-expanded=true aria-controls=settings>Rythme<span id=count></span></button>
 <div id=settings>
 <label><svg viewBox="0 0 24 24"><path d="M3 21L9 3H15L21 21ZM5 16H19M12 16L20 5"/></svg>Métronome<input type=checkbox id=metro role=switch></label>
-<div class=step>
+<div class=step id=tempoRow>
 <button data-step="-1" aria-label="Ralentir">−</button>
 <input id=bpm type=number min=30 max=300 value=80 inputmode=numeric aria-label="Tempo en BPM">
-<button id=tap aria-label="Tap Tempo">BPM<br>Tap</button>
-<button data-step="1" aria-label="Accélérer">+</button>
+<span>BPM</span>
+<button data-step="1" aria-label="Accélérer">+</button><button id=tap aria-label="Tap Tempo">Tap</button>
 </div>
 <div class=row><select id=meter aria-label="Temps par mesure"></select><div id=beats aria-hidden=true></div></div>
 <label><svg viewBox="0 0 24 24"><path d="M3 10A9 9 0 0 1 20 7L21 9M21 3V9H15M21 14A9 9 0 0 1 4 17L3 15M3 21V15H9"/></svg>Rotation auto<input type=checkbox id=autoStep role=switch></label>
@@ -117,7 +126,11 @@ for(let j=0;j<5;j++){
 }
 for(let i=440;i<=443;i++)pitch.add(new Option('La '+i+' Hz',i))
 let media=matchMedia('(prefers-color-scheme:dark)')
-theme.onchange=media.onchange=()=>document.body.classList.toggle('dark',theme.selectedIndex===1||theme.selectedIndex===2&&media.matches)
+theme.onchange=media.onchange=()=>{
+ const dark=theme.selectedIndex===1||theme.selectedIndex===2&&media.matches
+ document.body.classList.toggle('dark',dark)
+ document.documentElement.classList.toggle('night',dark)
+}
 function point(a,r){return [200+r*Math.sin(a*Math.PI/180),200-r*Math.cos(a*Math.PI/180)]}
 for(let i=0;i<120;i++)face.innerHTML+='<path stroke="currentColor" opacity=".46" d="M'+point(i*3,119)+'L'+point(i*3,i%5?114:108)+'"/>'
 for(let r of [78,84,90,96,124,199])face.innerHTML+='<circle cx="200" cy="200" r="'+r+'" fill="none" stroke="var(--line)"/>'
@@ -128,9 +141,32 @@ names.forEach((v,i)=>{
 function concert(){return (7*n+12-Number(inst.value))%12}
 const mod=i=>(i%12+12)%12
 let position=2,drag=null
-function rotate(angle){
- face.style.transform='rotate('+angle+'deg)'
- for(const label of face.querySelectorAll('text'))label.style.transform='rotate('+(-angle)+'deg)'
+// Keep the viewport fixed. Only the sectors rotate, labels stay upright.
+const sectors=Array.from(face.querySelectorAll('.slice'))
+let displayedAngle=-60,frame
+function paintDial(degrees){
+ displayedAngle=degrees
+ sectors.forEach((sector,i)=>{
+  sector.setAttribute('transform','rotate('+degrees+' 200 200)')
+  const [x,y]=point(i*30+degrees,162)
+  const label=sector.nextElementSibling
+  label.setAttribute('x',x)
+  label.setAttribute('y',y+7)
+ })
+}
+function rotate(target){
+ cancelAnimationFrame(frame)
+ if(drag||target===displayedAngle||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  paintDial(target)
+  return
+ }
+ const from=displayedAngle,start=performance.now()
+ function animate(t){
+  const u=Math.min(1,Math.max(0,(t-start)/180))
+  paintDial(from+(target-from)*(1-(1-u)**3))
+  if(u<1)frame=requestAnimationFrame(animate)
+ }
+ frame=requestAnimationFrame(animate)
 }
 function update(at){
  const step=Number(order.value)
@@ -215,21 +251,35 @@ for(const btn of document.querySelectorAll('[data-step]')){
   field.onchange()
  }
 }
-let taps=[]
-tap.onclick=()=>{
+const tapButton=document.getElementById('tap')
+let taps=[],feedback
+function tapTempo(){
  const t=performance.now()
- if(t-taps.at(-1)>2200)taps=[]
+ const gap=t-taps[taps.length-1]
+ if(gap<150)return
+ if(gap>2200)taps=[]
  taps.push(t)
  if(taps.length>6)taps.shift()
+ clearTimeout(feedback)
+ tapButton.classList.add('hit')
+ tapButton.textContent=taps.length===1?'1…':'Tap'
+ feedback=setTimeout(()=>{
+  tapButton.classList.remove('hit')
+  tapButton.textContent='Tap'
+ },180)
  if(taps.length>1){
   bpm.value=Math.round(60000*(taps.length-1)/(t-taps[0]))
   bpm.value=bounded(bpm)
   restart()
  }
 }
+tapButton.onpointerdown=e=>{
+ if(e.isPrimary&&e.button===0)tapTempo()
+}
+tapButton.onclick=e=>{if(e.detail===0)tapTempo()}
 function drawBeat(time,bar,period,index){
  for(const [i,dot] of Array.from(beats.children).entries())dot.classList.toggle('lit',i===index%bar)
- if(autoStep.checked){
+ if(bank && autoStep.checked){
   const pos=index%period
   arc.style.transition='none'
   arc.style.strokeDashoffset=1-pos/period
@@ -245,33 +295,37 @@ function clickAt(time,accent){
  const o=ctx.createOscillator(),g=ctx.createGain()
  o.frequency.value=accent?1450:1100
  g.gain.setValueAtTime(0,time)
- g.gain.linearRampToValueAtTime(accent?.32:.24,time+.002)
- g.gain.exponentialRampToValueAtTime(.0001,time+.055)
- o.connect(g).connect(master);o.start(time);o.stop(time+.06)
+ g.gain.linearRampToValueAtTime(accent ? .59 : .43,time+.002)
+ g.gain.exponentialRampToValueAtTime(.0001,time+.09)
+ o.connect(g).connect(master);o.start(time);o.stop(time+.1)
 }
 function tick(){
- if(!bank||ctx.currentTime+.03<nextBeat)return
+ if(!ctx||ctx.currentTime+.03<nextBeat)return
  const time=Math.max(ctx.currentTime,nextBeat),bar=+meter.value
  const period=bounded(lengthInput)*(byBar?bar:1)
- if(autoStep.checked && beat && beat%period===0 && !drag)moveTo(position+1,time)
+ if(bank && autoStep.checked && beat && beat%period===0 && !drag)moveTo(position+1,time)
  if(metro.checked)clickAt(time,bar>1 && beat%bar===0)
- count.textContent='Temps '+(beat%bar+1)+' / '+bar+(autoStep.checked?' · '+(beat%period+1)+' / '+period:'')
+ count.textContent='Temps '+(beat%bar+1)+' / '+bar+(bank&&autoStep.checked?' · '+(beat%period+1)+' / '+period:'')
  drawBeat(time,bar,period,beat)
  beat++
  nextBeat=time+60/bounded(bpm)
 }
+let paused=false
 function restart(){
  clearInterval(timer);beat=0
  beats.innerHTML='<i></i>'.repeat(+meter.value)
  arc.style.transition='none'
  arc.style.strokeDashoffset=1
  count.textContent=(metro.checked||autoStep.checked)?bpm.value+' BPM · '+meter.value+' temps':''
- if(bank&&(metro.checked||autoStep.checked)){
+ if(!paused && (metro.checked || (bank && autoStep.checked))){
+  ensureAudio()
   nextBeat=ctx.currentTime+.015;tick();timer=setInterval(tick,10)
  }
 }
 for(const field of [metro,autoStep,bpm,meter,lengthInput])field.onchange=()=>{
  if(field.type==='number')field.value=bounded(field)
+ if(field===bpm)taps=[]
+ if(field===metro)paused=false
  restart()
 }
 for(let b of parts.children)b.onclick=()=>{b.ariaPressed=b.ariaPressed==='true'?'false':'true';update()}
@@ -281,10 +335,14 @@ function icon(){
  play.classList.toggle('playing',!!bank);play.ariaLabel=bank?'Arrêter':'Lecture'
  play.innerHTML='<svg viewBox="0 0 32 32" fill="currentColor"><path d="'+(bank?'M5 5H27V27H5Z':'M7 2L30 16L7 30Z')+'"/></svg>'
 }
-play.onclick=()=>{
- if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.gain.value=$('input').value/100;master.connect(ctx.destination)}
+function ensureAudio(){
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=$('input').value/100;master.connect(ctx.destination)}
  ctx.resume()
+}
+play.onclick=()=>{
+ ensureAudio()
  if(bank){bank.stop(.65);bank=null}else bank=sound(ctx,master,2,0)
+ paused=!bank
  icon();restart()
 }
 icon();update();restart()
