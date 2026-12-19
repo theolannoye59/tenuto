@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tenuto · Celtic</title>
+<!doctype html><html lang="fr"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tenuto</title>
 <style>
 *{box-sizing:border-box}body{--ink:#102947;--accent:#1064ee;--on:white;--line:#719ad54d;--glass:#ffffffa8;--dial:#f7fbff;--shine:#2679e54a;background:linear-gradient(#cbdff9,#f7fcff 65%,#c2def9);margin:0;color:var(--ink);font:16px Arial,sans-serif}
 body.dark{--ink:#fff5e6;--accent:#ffb32c;--on:#211805;--line:#eabe7852;--glass:#252423df;--dial:#1f1e1c;--shine:#ff9e004a;background:radial-gradient(ellipse at 20% -15%,#644225,transparent 36%),radial-gradient(ellipse at 80% -15%,#644225,transparent 36%),#111112}
@@ -15,21 +15,40 @@ aside{display:grid;gap:17px;border-radius:26px;background:var(--glass);border:1p
 #parts{display:flex;gap:6px}#parts button{flex:1;padding:0 3px;font-size:14px;border-radius:13px;font-weight:bold}button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 input{min-width:0;flex:1;accent-color:var(--accent)}output{font-size:14px}footer{border-top:1px solid var(--line);padding-top:12px;font-size:14px;font-weight:bold}footer select{font-size:14px;min-height:36px}h3{display:none}
 @media(min-width:850px){main{width:min(96%,1190px);display:grid;grid-template-columns:1.28fr 1fr;grid-template-rows:auto auto 1fr;column-gap:5%;padding:5vh 4%;align-items:center}header{grid-column:span 2;margin-bottom:3vh}#wheel{grid-row:2/4;width:min(100%,68vh)}aside{gap:28px;padding:28px;align-self:start;margin-top:1vh}h3{display:block;margin:0;font-size:13px;text-transform:uppercase;letter-spacing:2px;opacity:.7}#inst{height:56px}b{font-size:54px}#parts button{font-size:16px}strong{font-size:42px}}
+
+#choices{display:flex;gap:6px}#choices select{font-size:14px;padding:0 6px;width:50%;min-width:0}
+#face{display:block;cursor:grab}#face,text{transition:transform .19s ease-out}text{transform-box:fill-box;transform-origin:center}
+.drag #face,.drag text{transition:none;cursor:grabbing}
+#wheel:after{content:"";position:absolute;top:-6px;left:calc(50% - 8px);border:8px solid transparent;border-top:11px solid var(--ink);pointer-events:none}
+#clock{display:grid;gap:10px;font-size:14px}#clock label{display:flex;align-items:center;gap:6px;font-weight:600;min-height:36px}
+#clock input[type=checkbox]{flex:none;width:20px;height:20px;margin:0}
+#clock select,#clock input[type=number]{background:var(--dial);color:inherit;border:1px solid var(--line);border-radius:10px;font-size:16px;min-height:39px;padding:6px;flex:none;max-width:100%}
+#clock input[type=number]{width:70px}#clock .row{flex-wrap:wrap;gap:5px}
+#count{color:var(--accent);font-weight:bold}aside{gap:12px;padding:15px}h3{display:none}
+@media(max-width:849px){main{gap:15px;padding:14px 18px}#wheel{width:min(100%,38svh);min-width:240px}b{font-size:34px}}
+@media(min-width:850px){#choices{align-self:end}aside{gap:18px}#choices select{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#face,text{transition:none}.playing{animation:none}}
 </style>
 <body><svg id=land viewBox="0 0 1000 300" preserveAspectRatio=none></svg>
 <main><header><strong><svg width=32 height=34 stroke-width=4 stroke-linecap=round><path d="M3 14v6m7-11v16m7-22v28m7-21v14m6-10v6"/></svg>Tenuto</strong>
 <select id=theme aria-label=Thème><option>☀ Boréal</option><option>☾ Scène</option><option>Auto</option></select></header>
-<select id=inst aria-label="Tonalité lue">
+<div id=choices><select id=inst aria-label="Tonalité lue">
 <option value="2">Lecture en Si♭</option>
 <option value="0">Lecture en Do</option>
 <option value="7">Lecture en Fa</option>
 <option value="9">Lecture en Mi♭</option>
-</select>
-<div id=wheel><svg id=face viewBox="0 0 400 400"></svg><button id=play aria-label=Lecture></button></div>
+</select><select id=order aria-label="Ordre de la roue"><option value=1>Cycle des quintes</option><option value=7>Demi-tons</option></select></div>
+<div id=wheel><svg tabindex="0" aria-label="Tourner avec les flèches" id=face viewBox="0 0 400 400"></svg><button id=play aria-label=Lecture></button></div>
 <aside><div class=read><div>Note écrite<b id=written></b></div><div>Son réel<b id=real></b></div></div>
 <h3>Harmoniques</h3><div id=parts><button aria-pressed=true>Octave</button><button aria-pressed=false>Quinte</button><button aria-pressed=false>Tierce M</button></div>
 <div class=row><svg width=24 height=24 stroke=currentColor stroke-width=1.8 fill=none><path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><input aria-label=Volume type=range value=45><output>45 %</output></div>
-<footer>Velvet Brass · Celtic<select id=pitch aria-label=Diapason></select></footer></aside></main>
+<div id=clock>
+<div class=row><label><input id=metro type=checkbox>Métronome</label><label><input id=autoStep type=checkbox>Rotation auto</label></div>
+<div id=settings hidden>
+<div class=row><label><input id=bpm type=number min=30 max=300 value=80 inputmode=numeric> BPM</label><label><select id=meter></select> temps / mesure</label></div>
+<div id=duration hidden><div class=row><label>Changer après <input id=lengthInput type=number min=1 max=999 value=2 inputmode=numeric></label><select id=unit aria-label="Unité de durée"><option>mesures</option><option>temps</option></select></div></div>
+</div></div>
+<footer><span id=count>Diapason</span><select id=pitch aria-label=Diapason></select></footer></aside></main>
 <select id=version hidden><option>V3</option></select><select id=tuning hidden><option>Juste</option></select>
 <script>
 const $=q=>document.querySelector(q),names='Do Sol Ré La Mi Si Fa♯ Ré♭ La♭ Mi♭ Si♭ Fa'.split(' ')
@@ -55,20 +74,101 @@ names.forEach((v,i)=>{
  face.innerHTML+='<path class="slice" d="M'+point(a-15,124)+'L'+point(a-15,199)+'A199 199 0 0 1 '+point(a+15,199)+'L'+point(a+15,124)+'A124 124 0 0 0 '+point(a-15,124)+'Z"/><text x="'+x+'" y="'+(y+7)+'" text-anchor="middle">'+v+'</text>'
 })
 function concert(){return (7*n+12-Number(inst.value))%12}
-function update(){
- document.querySelectorAll('.slice').forEach((el,i)=>el.classList.toggle('selected',i===n))
+const mod=i=>(i%12+12)%12
+let position=2,drag=null
+function rotate(angle){
+ face.style.transform='rotate('+angle+'deg)'
+ for(const label of face.querySelectorAll('text'))label.style.transform='rotate('+(-angle)+'deg)'
+}
+function update(at){
+ const step=Number(order.value)
+ face.querySelectorAll('.slice').forEach((el,i)=>{
+  el.classList.toggle('selected',i===mod(position))
+  el.nextElementSibling.textContent=names[mod(i*step)]
+ })
+ if(!drag)rotate(-30*position)
  written.textContent=names[n];real.textContent=names[concert()*7%12]
  chords=[[0,...[...parts.children].flatMap((b,i)=>b.ariaPressed==='true'?[3-i]:[])]]
- if(bank){bank.stop(.18);bank=sound(ctx,master,2,0)}
+ if(bank){
+  const when=typeof at==='number'?at:ctx.currentTime
+  bank.stop(.065,when);bank=sound(ctx,master,2,0,when)
+ }
 }
-function choose(e){
- let r=face.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
- if(Math.hypot(x,y)<r.width*.27)return
- let i=(12+Math.round(Math.atan2(x,-y)*6/Math.PI))%12
- if(i!==n){n=i;update()}
+function moveTo(i,at){
+ position=i;n=mod(i*Number(order.value));update(at)
 }
-face.onpointerdown=e=>{face.setPointerCapture(e.pointerId);choose(e)}
-face.onpointermove=e=>{if(face.hasPointerCapture(e.pointerId))choose(e)}
+order.onchange=()=>{
+ const target=mod(n*Number(order.value))
+ position+=mod(target-position+6)-6
+ update();restart()
+}
+function angle(e){
+ const r=wheel.getBoundingClientRect()
+ return Math.atan2(e.clientX-r.left-r.width/2,r.top+r.height/2-e.clientY)*180/Math.PI
+}
+face.onpointerdown=e=>{
+ if(drag||e.button!==0)return
+ face.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,start:position,last:angle(e),delta:0,moved:false}
+ wheel.classList.add('drag')
+}
+face.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ const a=angle(e)
+ drag.delta+=(a-drag.last+540)%360-180;drag.last=a
+ if(Math.abs(drag.delta)>4)drag.moved=true
+ if(!drag.moved)return
+ rotate(-30*drag.start+drag.delta)
+ const i=drag.start-Math.round(drag.delta/30)
+ if(i!==position)moveTo(i)
+}
+function release(e){
+ if(drag?.id!==e.pointerId)return
+ const tap=e.type==='pointerup'&&!drag.moved
+ drag=null;wheel.classList.remove('drag')
+ moveTo(position+(tap?Math.round(angle(e)/30):0));restart()
+}
+face.onpointerup=face.onpointercancel=face.onlostpointercapture=release
+face.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault();moveTo(position+(e.key==='ArrowRight'?1:-1));restart()
+}
+for(let i=1;i<=16;i++)meter.add(new Option(i,i,false,i===4))
+let timer,nextBeat,beat=0
+function bounded(field){
+ return Math.max(+field.min,Math.min(+field.max,Math.round(+field.value)))
+}
+function clickAt(time,accent){
+ const o=ctx.createOscillator(),g=ctx.createGain()
+ o.frequency.value=accent?1450:1100
+ g.gain.setValueAtTime(0,time)
+ g.gain.linearRampToValueAtTime(accent?.32:.24,time+.002)
+ g.gain.exponentialRampToValueAtTime(.0001,time+.055)
+ o.connect(g).connect(master);o.start(time);o.stop(time+.06)
+}
+function tick(){
+ if(!bank||ctx.currentTime+.03<nextBeat)return
+ const time=Math.max(ctx.currentTime,nextBeat),bar=+meter.value
+ const period=bounded(lengthInput)*(unit.selectedIndex?1:bar)
+ if(autoStep.checked && beat && beat%period===0 && !drag)moveTo(position+1,time)
+ if(metro.checked)clickAt(time,bar>1 && beat%bar===0)
+ count.textContent='Temps '+(beat%bar+1)+' / '+bar+(autoStep.checked?' · '+(beat%period+1)+' / '+period:'')
+ beat++
+ nextBeat=time+60/bounded(bpm)
+}
+function restart(){
+ clearInterval(timer);beat=0
+ settings.hidden=!(metro.checked||autoStep.checked)
+ duration.hidden=!autoStep.checked
+ count.textContent='Diapason'
+ if(bank&&!settings.hidden){
+  nextBeat=ctx.currentTime+.015;tick();timer=setInterval(tick,10)
+ }
+}
+for(const field of [metro,autoStep,bpm,meter,lengthInput,unit])field.onchange=()=>{
+ if(field.type==='number')field.value=bounded(field)
+ restart()
+}
 for(let b of parts.children)b.onclick=()=>{b.ariaPressed=b.ariaPressed==='true'?'false':'true';update()}
 inst.onchange=pitch.onchange=update
 $('input').oninput=e=>{$('output').value=e.target.value+' %';if(master)master.gain.setTargetAtTime(e.target.value/100,ctx.currentTime,.02)}
@@ -80,14 +180,14 @@ play.onclick=()=>{
  if(!ctx){ctx=new AudioContext();master=ctx.createGain();master.gain.value=$('input').value/100;master.connect(ctx.destination)}
  ctx.resume()
  if(bank){bank.stop(.65);bank=null}else bank=sound(ctx,master,2,0)
- icon()
+ icon();restart()
 }
 icon();update()
-function sound(c,out,t,m){
- const bus=c.createGain(),sources=[],now=c.currentTime
+function sound(c,out,t,m,now=c.currentTime){
+ const bus=c.createGain(),sources=[]
  bus.connect(out)
- // Registre le plus proche du Do réel (Ré lu en Si♭), de -6 à +5 demi-tons.
- const offset=(concert()+6)%12-6
+ // Le registre repart au Do écrit, indépendamment de la transposition.
+ const offset=(7*n)%12+({0:0,2:-2,7:5,9:3})[inst.value]
  const root=+$('#pitch').value*2**((offset-21)/12),weights=[1,.52,.68,.56]
  const ratios=$('#tuning').selectedIndex?[1,2**(4/12),2**(7/12),2]:[1,1.25,1.5,2]
  const velvet=t===2 && $('#version').selectedIndex<2
@@ -138,9 +238,8 @@ function sound(c,out,t,m){
  }
  osc.start(now);sources.push(osc)
  })
- bus.gain.setValueAtTime(0,now);bus.gain.linearRampToValueAtTime(1,now+(c===ctx&&bank? .18:.8))
- return {stop(d){
- const a=c.currentTime
+ bus.gain.setValueAtTime(0,now);bus.gain.linearRampToValueAtTime(1,now+(c===ctx&&bank? .065:(autoStep.checked ? .15 : .8)))
+ return {stop(d,a=c.currentTime){
  if(bus.gain.cancelAndHoldAtTime)bus.gain.cancelAndHoldAtTime(a);else{const v=bus.gain.value;bus.gain.cancelScheduledValues(a);bus.gain.setValueAtTime(v,a)};bus.gain.linearRampToValueAtTime(0,a+d)
  sources.forEach(o=>o.stop(a+d+.01))
  sources[0].onended=()=>bus.disconnect()
