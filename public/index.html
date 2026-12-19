@@ -20,14 +20,56 @@ input{min-width:0;flex:1;accent-color:var(--accent)}output{font-size:14px}footer
 #face{display:block;cursor:grab}#face,text{transition:transform .19s ease-out}text{transform-box:fill-box;transform-origin:center}
 .drag #face,.drag text{transition:none;cursor:grabbing}
 #wheel:after{content:"";position:absolute;top:-6px;left:calc(50% - 8px);border:8px solid transparent;border-top:11px solid var(--ink);pointer-events:none}
-#clock{display:grid;gap:10px;font-size:14px}#clock label{display:flex;align-items:center;gap:6px;font-weight:600;min-height:36px}
-#clock input[type=checkbox]{flex:none;width:20px;height:20px;margin:0}
-#clock select,#clock input[type=number]{background:var(--dial);color:inherit;border:1px solid var(--line);border-radius:10px;font-size:16px;min-height:39px;padding:6px;flex:none;max-width:100%}
-#clock input[type=number]{width:70px}#clock .row{flex-wrap:wrap;gap:5px}
-#count{color:var(--accent);font-weight:bold}aside{gap:12px;padding:15px}h3{display:none}
+aside{gap:12px;padding:15px}h3{display:none}
 @media(max-width:849px){main{gap:15px;padding:14px 18px}#wheel{width:min(100%,38svh);min-width:240px}b{font-size:34px}}
 @media(min-width:850px){#choices{align-self:end}aside{gap:18px}#choices select{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#face,text{transition:none}.playing{animation:none}}
+
+body{font-family:system-ui,sans-serif;background-attachment:fixed}
+button{touch-action:manipulation}
+aside{background:none;box-shadow:none;border:0;padding:0;backdrop-filter:none;gap:9px;min-width:0}
+.read{gap:12px}.read div,#parts,#sheet{border:1px solid var(--glass);background:var(--glass);box-shadow:0 6px 18px #14386912;backdrop-filter:blur(16px);border-radius:16px}
+.read div{font-weight:550;padding:4px}.read b{font-size:29px;line-height:1.05;margin:0}#parts{border-radius:25px;gap:0}#parts button{background:none;border:none;min-height:40px;border-radius:24px}#parts button[aria-pressed=true],#units button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+aside>.row{padding:3px 12px;border-radius:24px;background:var(--glass)}
+#sheet{background:color-mix(in srgb,var(--dial) 94%,transparent);padding:0 18px 8px;border-radius:26px}
+#drawer{width:100%;padding:11px 0 0;background:none;border:0;font-size:21px;font-weight:750;position:relative;min-height:53px;touch-action:none}
+#drawer:before{content:"";position:absolute;top:7px;left:calc(50% - 21px);width:42px;height:5px;border-radius:6px;background:var(--line)}
+#drawer:after{content:"";border:solid currentColor;border-width:0 2px 2px 0;width:9px;height:9px;transform:rotate(45deg);margin-right:5px}
+#drawer[aria-expanded=false]:after{transform:rotate(225deg)}
+#count{font-size:12px;color:var(--accent);margin-left:auto;font-weight:600}
+#sheet svg{width:23px;height:23px;fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#sheet label,footer span{display:flex;align-items:center;gap:10px;font-weight:650;min-height:43px;cursor:pointer}
+#sheet input[type=checkbox]{appearance:none;flex:none;width:45px;height:26px;background:#8394ac;margin:0 0 0 auto;border-radius:18px;padding:3px;cursor:pointer}
+#sheet input[type=checkbox]:checked{background:var(--accent)}
+#sheet input[type=checkbox]:before{display:block;content:"";width:20px;height:20px;border-radius:50%;background:white;transition:transform .15s}
+#sheet input:checked:before{transform:translateX(19px)}
+.step{display:flex;align-items:center;justify-content:center;gap:3px}
+.step button,#units button{padding:0;min-width:40px;min-height:40px;font-size:22px;border-radius:24px}
+#sheet input[type=number]{appearance:textfield;flex:none;background:none;border:0;text-align:center;color:inherit;width:42px;font:bold 17px system-ui}
+#sheet input::-webkit-inner-spin-button,#sheet input::-webkit-outer-spin-button{appearance:none}
+#sheet #bpm{font-size:29px;width:62px}
+#tap{border:0;background:none;color:var(--accent);font:bold 12px system-ui;line-height:1.1;margin-right:10px}
+#tap:active{opacity:.5}
+#beats{display:flex;align-items:center;gap:7px;flex:1;justify-content:center;min-width:0}
+#beats i{border-radius:50%;width:10px;aspect-ratio:1;background:var(--line)}
+#beats i.lit{background:var(--accent);box-shadow:0 0 8px var(--shine);transform:scale(1.45)}
+#meter{min-height:39px;font-size:15px}
+#settings>.row{margin:6px 0 10px}
+#settings label:last-of-type,footer{border-top:1px solid var(--line);padding-top:6px}
+#units{display:flex;border:1px solid var(--line);border-radius:24px;flex:1}
+#units button{flex:1;border:0;background:none;font:bold 13px system-ui;padding:0 6px}
+footer{padding-top:3px}footer select{border:0;background:none;font-weight:600}
+#progress{position:absolute;inset:23%;width:54%;pointer-events:none;transform:rotate(-90deg)}
+#arc{stroke:var(--accent);stroke-width:2.4;fill:none}
+@media(max-width:849px){
+ main{gap:8px;padding:10px 16px 0;justify-content:space-between}
+ #sheet{margin:0 -16px;border-radius:26px 26px 0 0;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ #wheel{width:min(97%,49svh);min-width:0}
+ .expanded #wheel{width:clamp(196px,calc(100svh - 630px),85%)}
+ #land{height:65%}
+}
+@media(max-width:370px){#sheet{padding-inline:10px}#units button{font-size:12px;padding:0 3px}.step{gap:0}#choices select{font-size:12px}}
+@media(min-width:850px){main{padding:18px;gap:14px 5%;grid-template-rows:auto auto auto}header{margin:0}aside{margin:0}#wheel{width:min(100%,74vh)}.expanded #wheel{width:min(90%,65vh)}}
 </style>
 <body><svg id=land viewBox="0 0 1000 300" preserveAspectRatio=none></svg>
 <main><header><strong><svg width=32 height=34 stroke-width=4 stroke-linecap=round><path d="M3 14v6m7-11v16m7-22v28m7-21v14m6-10v6"/></svg>Tenuto</strong>
@@ -38,17 +80,27 @@ input{min-width:0;flex:1;accent-color:var(--accent)}output{font-size:14px}footer
 <option value="7">Lecture en Fa</option>
 <option value="9">Lecture en Mi♭</option>
 </select><select id=order aria-label="Ordre de la roue"><option value=1>Cycle des quintes</option><option value=7>Demi-tons</option></select></div>
-<div id=wheel><svg tabindex="0" aria-label="Tourner avec les flèches" id=face viewBox="0 0 400 400"></svg><button id=play aria-label=Lecture></button></div>
+<div id=wheel><svg tabindex="0" aria-label="Tourner avec les flèches" id=face viewBox="0 0 400 400"></svg><svg id=progress viewBox="0 0 100 100"><circle id=arc cx=50 cy=50 r=47 pathLength=1 stroke-dasharray=1 stroke-dashoffset=1 /></svg><button id=play aria-label=Lecture></button></div>
 <aside><div class=read><div>Note écrite<b id=written></b></div><div>Son réel<b id=real></b></div></div>
 <h3>Harmoniques</h3><div id=parts><button aria-pressed=true>Octave</button><button aria-pressed=false>Quinte</button><button aria-pressed=false>Tierce M</button></div>
 <div class=row><svg width=24 height=24 stroke=currentColor stroke-width=1.8 fill=none><path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><input aria-label=Volume type=range value=45><output>45 %</output></div>
-<div id=clock>
-<div class=row><label><input id=metro type=checkbox>Métronome</label><label><input id=autoStep type=checkbox>Rotation auto</label></div>
-<div id=settings hidden>
-<div class=row><label><input id=bpm type=number min=30 max=300 value=80 inputmode=numeric> BPM</label><label><select id=meter></select> temps / mesure</label></div>
-<div id=duration hidden><div class=row><label>Changer après <input id=lengthInput type=number min=1 max=999 value=2 inputmode=numeric></label><select id=unit aria-label="Unité de durée"><option>mesures</option><option>temps</option></select></div></div>
-</div></div>
-<footer><span id=count>Diapason</span><select id=pitch aria-label=Diapason></select></footer></aside></main>
+<section id=sheet>
+<button class=row id=drawer aria-expanded=true aria-controls=settings>Rythme<span id=count></span></button>
+<div id=settings>
+<label><svg viewBox="0 0 24 24"><path d="M3 21L9 3H15L21 21ZM5 16H19M12 16L20 5"/></svg>Métronome<input type=checkbox id=metro role=switch></label>
+<div class=step>
+<button data-step="-1" aria-label="Ralentir">−</button>
+<input id=bpm type=number min=30 max=300 value=80 inputmode=numeric aria-label="Tempo en BPM">
+<button id=tap aria-label="Tap Tempo">BPM<br>Tap</button>
+<button data-step="1" aria-label="Accélérer">+</button>
+</div>
+<div class=row><select id=meter aria-label="Temps par mesure"></select><div id=beats aria-hidden=true></div></div>
+<label><svg viewBox="0 0 24 24"><path d="M3 10A9 9 0 0 1 20 7L21 9M21 3V9H15M21 14A9 9 0 0 1 4 17L3 15M3 21V15H9"/></svg>Rotation auto<input type=checkbox id=autoStep role=switch></label>
+<div class=row><div id=units><button>Temps</button><button>Mesures</button></div>
+<div class=step><button data-step="-1" aria-label="Réduire la durée">−</button><input id=lengthInput type=number min=1 max=999 value=2 inputmode=numeric aria-label="Durée par tonalité"><button data-step="1" aria-label="Allonger la durée">+</button></div></div>
+</div>
+<footer><span><svg viewBox="0 0 24 24"><path d="M7 2V11A5 5 0 0 0 17 11V2M12 16V22"/></svg>Diapason</span><select id=pitch aria-label=Diapason></select></footer>
+</section></aside></main>
 <select id=version hidden><option>V3</option></select><select id=tuning hidden><option>Juste</option></select>
 <script>
 const $=q=>document.querySelector(q),names='Do Sol Ré La Mi Si Fa♯ Ré♭ La♭ Mi♭ Si♭ Fa'.split(' ')
@@ -133,8 +185,59 @@ face.onkeydown=e=>{
  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
  e.preventDefault();moveTo(position+(e.key==='ArrowRight'?1:-1));restart()
 }
-for(let i=1;i<=16;i++)meter.add(new Option(i,i,false,i===4))
-let timer,nextBeat,beat=0
+for(let i=1;i<=16;i++)meter.add(new Option(i+" temps",i,false,i===4))
+let timer,nextBeat,beat=0,byBar=true
+function expand(open){
+ document.body.classList.toggle('expanded',open)
+ drawer.setAttribute('aria-expanded',open)
+ settings.hidden=!open
+}
+expand(true)
+let startY,swiped=false
+drawer.onpointerdown=e=>{drawer.setPointerCapture(e.pointerId);startY=e.clientY;swiped=false}
+drawer.onpointerup=e=>{
+ const dy=e.clientY-startY
+ if(Math.abs(dy)>26){swiped=true;expand(dy<0)}
+}
+drawer.onclick=e=>{if(!swiped||!e.detail)expand(settings.hidden)}
+function selectUnit(bars){
+ byBar=bars
+ units.children[0].ariaPressed=String(!bars)
+ units.children[1].ariaPressed=String(bars)
+ lengthInput.ariaLabel=bars?'Mesures par tonalité':'Temps par tonalité'
+}
+selectUnit(true)
+Array.from(units.children).forEach((btn,i)=>btn.onclick=()=>{selectUnit(i===1);restart()})
+for(const btn of document.querySelectorAll('[data-step]')){
+ btn.onclick=()=>{
+  const field=btn.parentElement.querySelector('input')
+  field.value=bounded(field)+Number(btn.dataset.step)
+  field.onchange()
+ }
+}
+let taps=[]
+tap.onclick=()=>{
+ const t=performance.now()
+ if(t-taps.at(-1)>2200)taps=[]
+ taps.push(t)
+ if(taps.length>6)taps.shift()
+ if(taps.length>1){
+  bpm.value=Math.round(60000*(taps.length-1)/(t-taps[0]))
+  bpm.value=bounded(bpm)
+  restart()
+ }
+}
+function drawBeat(time,bar,period,index){
+ for(const [i,dot] of Array.from(beats.children).entries())dot.classList.toggle('lit',i===index%bar)
+ if(autoStep.checked){
+  const pos=index%period
+  arc.style.transition='none'
+  arc.style.strokeDashoffset=1-pos/period
+  arc.getBoundingClientRect()
+  arc.style.transition='stroke-dashoffset '+(time-ctx.currentTime+60/bounded(bpm))+'s linear'
+  arc.style.strokeDashoffset=1-(pos+1)/period
+ }
+}
 function bounded(field){
  return Math.max(+field.min,Math.min(+field.max,Math.round(+field.value)))
 }
@@ -149,23 +252,25 @@ function clickAt(time,accent){
 function tick(){
  if(!bank||ctx.currentTime+.03<nextBeat)return
  const time=Math.max(ctx.currentTime,nextBeat),bar=+meter.value
- const period=bounded(lengthInput)*(unit.selectedIndex?1:bar)
+ const period=bounded(lengthInput)*(byBar?bar:1)
  if(autoStep.checked && beat && beat%period===0 && !drag)moveTo(position+1,time)
  if(metro.checked)clickAt(time,bar>1 && beat%bar===0)
  count.textContent='Temps '+(beat%bar+1)+' / '+bar+(autoStep.checked?' · '+(beat%period+1)+' / '+period:'')
+ drawBeat(time,bar,period,beat)
  beat++
  nextBeat=time+60/bounded(bpm)
 }
 function restart(){
  clearInterval(timer);beat=0
- settings.hidden=!(metro.checked||autoStep.checked)
- duration.hidden=!autoStep.checked
- count.textContent='Diapason'
- if(bank&&!settings.hidden){
+ beats.innerHTML='<i></i>'.repeat(+meter.value)
+ arc.style.transition='none'
+ arc.style.strokeDashoffset=1
+ count.textContent=(metro.checked||autoStep.checked)?bpm.value+' BPM · '+meter.value+' temps':''
+ if(bank&&(metro.checked||autoStep.checked)){
   nextBeat=ctx.currentTime+.015;tick();timer=setInterval(tick,10)
  }
 }
-for(const field of [metro,autoStep,bpm,meter,lengthInput,unit])field.onchange=()=>{
+for(const field of [metro,autoStep,bpm,meter,lengthInput])field.onchange=()=>{
  if(field.type==='number')field.value=bounded(field)
  restart()
 }
@@ -182,7 +287,7 @@ play.onclick=()=>{
  if(bank){bank.stop(.65);bank=null}else bank=sound(ctx,master,2,0)
  icon();restart()
 }
-icon();update()
+icon();update();restart()
 function sound(c,out,t,m,now=c.currentTime){
  const bus=c.createGain(),sources=[]
  bus.connect(out)
